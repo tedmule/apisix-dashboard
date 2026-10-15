@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Form, Input, Tag, Switch } from 'antd';
+import { Form, Input, Switch, Tag } from 'antd';
 import type { FormInstance } from 'antd/lib/form';
 import React, { useState } from 'react';
 import { useIntl } from 'umi';
@@ -24,15 +24,38 @@ type CertificateFormProps = {
   form: FormInstance;
 };
 
+const normalizeSnis = (value: unknown): string[] => {
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => String(item).trim())
+      .filter((item) => item.length > 0);
+  }
+
+  if (typeof value === 'string') {
+    return value
+      .split(',')
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+  }
+
+  return [];
+};
+
 const CertificateForm: React.FC<CertificateFormProps> = ({ mode, form }) => {
   const { formatMessage } = useIntl();
   const [enablemTLS, setEnablemTLS] = useState<boolean>(form.getFieldValue('enablemTLS') || false);
 
   const renderSNI = () => {
     if (mode === 'VIEW') {
+      const rawManual = form.getFieldValue('manual_snis_values');
+      const rawSnis = form.getFieldValue('snis');
+      const displaySnis = normalizeSnis(rawSnis);
+      const manualSnis = normalizeSnis(rawManual);
+      const mergedSnis = displaySnis.length > 0 ? displaySnis : manualSnis;
+
       return (
         <Form.Item label="SNI">
-          {(form.getFieldValue('snis') || []).map((item: string) => (
+          {mergedSnis.map((item: string) => (
             <Tag color="geekblue" key={item}>
               {item}
             </Tag>

@@ -312,14 +312,14 @@ func (h *Handler) Update(c droplet.Context) (interface{}, error) {
 		ssl.SslProtocols = input.SslProtocols
 	}
 
-	// if user provided a single SNI (non-wildcard), set the singular Sni field
-	if ssl.Snis != nil && len(ssl.Snis) == 1 {
-		single := strings.TrimSpace(ssl.Snis[0])
-		if single != "" {
-			ssl.Sni = single
-		}
+	// Prefer the explicit legacy `sni` field when it is sent alone.
+	// If `snis` is present, keep the array as the source of truth and do not
+	// synthesize a second `sni` field from it.
+	if input.Sni != "" && len(input.Snis) == 0 {
+		ssl.Sni = strings.TrimSpace(input.Sni)
+	} else if len(input.Snis) > 0 {
+		ssl.Sni = ""
 	} else {
-		// clear singular Sni to avoid schema mismatch when multiple snis exist
 		ssl.Sni = ""
 	}
 	ret, err := h.sslStore.Update(c.Context(), ssl, true)

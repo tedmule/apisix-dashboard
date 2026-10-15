@@ -17,20 +17,62 @@
 import { PageHeaderWrapper } from '@ant-design/pro-layout';
 import { Card, Form, Steps } from 'antd';
 import moment from 'moment';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { history, useIntl } from 'umi';
 
 import ActionBar from '@/components/ActionBar';
 import Step1 from '@/pages/SSL/components/Step1';
 import Step2 from '@/pages/SSL/components/Step2';
-import { create, update, verifyKeyPaire } from '@/pages/SSL/service';
+import { create, fetchOne, update, verifyKeyPaire } from '@/pages/SSL/service';
 import styles from '@/pages/SSL/style.less';
+
+const normalizeSnis = (value: unknown): string[] => {
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => String(item).trim())
+      .filter((item) => item.length > 0);
+  }
+
+  if (typeof value === 'string') {
+    return value
+      .split(',')
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+  }
+
+  return [];
+};
+
+const getFormSnis = (form: any) => {
+  const manual = form.getFieldValue('manual_snis_values');
+  const manualSnis = normalizeSnis(manual);
+  if (manualSnis.length > 0) {
+    return manualSnis;
+  }
+
+  return normalizeSnis(form.getFieldValue('snis'));
+};
 
 const Page: React.FC = (props) => {
   const [step, setStep] = useState(1);
   const [form] = Form.useForm();
   const { id } = (props as any).match.params;
   const { formatMessage } = useIntl();
+
+  useEffect(() => {
+    if (!id) {
+      return;
+    }
+
+    fetchOne(id).then(({ data }) => {
+      const snis = Array.isArray(data.snis) ? data.snis : [];
+      form.setFieldsValue({
+        ...data,
+        manual_snis_values: snis.join(', '),
+        snis,
+      });
+    });
+  }, [form, id]);
 
   const onValidateForm = () => {
     let keyPaire = { cert: '', key: '' };
@@ -41,14 +83,13 @@ const Page: React.FC = (props) => {
         return verifyKeyPaire(value.cert, value.key);
       })
       .then(({ data }) => {
-        // prefer manually entered snis (from the upload UI) when present
-        const manual = form.getFieldValue('manual_snis_values');
-        const currentSnis = Array.isArray(manual) && manual.length > 0 ? manual : form.getFieldValue('snis');
+        const currentSnis = getFormSnis(form);
+        const nextSnis = currentSnis.length > 0 ? currentSnis : normalizeSnis(data.snis);
         form.setFieldsValue({
           ...form.getFieldsValue(true),
           ...keyPaire,
-          snis: (Array.isArray(currentSnis) && currentSnis.length > 0) ? currentSnis : data.snis,
-          // mtls: data.mtls,
+          manual_snis_values: nextSnis.join(', '),
+          snis: nextSnis,
           expireTime: moment.unix(Number(data.validity_end)).format('YYYY-MM-DD HH:mm:ss'),
         });
         setStep(2);
@@ -59,7 +100,7 @@ const Page: React.FC = (props) => {
 
   const submit = () => {
     setSubmitLoading(true);
-    const data = form.getFieldsValue();
+    const data = form.getFieldsValue(true);
     const sslProtocols = form.getFieldValue('ssl_protocols') || data.ssl_protocols;
 
     let sslData: any = {
@@ -69,28 +110,22 @@ const Page: React.FC = (props) => {
     if (Array.isArray(sslProtocols) && sslProtocols.length > 0) {
       sslData.ssl_protocols = sslProtocols;
     }
-    // prefer manual snis if provided
-    const manual = form.getFieldValue('manual_snis_values');
-    const snisSource = Array.isArray(manual) && manual.length > 0 ? manual : data.snis;
-    const snisArr: string[] = Array.isArray(snisSource)
-      ? snisSource
-      : snisSource
-      ? String(snisSource)
-          .split(',')
-          .map((s) => s.trim())
-          .filter((s) => s.length > 0)
-      : [];
+
+    const manualSnis = getFormSnis(form);
+    const fallbackSnis = normalizeSnis(data.snis);
+    const snisArr: string[] = manualSnis.length > 0 ? manualSnis : fallbackSnis;
 
     if (data.enablemTLS) {
+      const mtlsSni = normalizeSnis(data.mtls);
       sslData = {
         ...sslData,
         client: {
           ca: data.ca,
           depth: 2,
         },
-        snis: [data.mtls],
+        ...(mtlsSni.length > 0 ? { snis: mtlsSni } : {}),
       };
-    } else {
+    } else if (snisArr.length > 0) {
       sslData = {
         ...sslData,
         snis: snisArr,

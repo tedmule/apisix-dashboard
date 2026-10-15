@@ -36,6 +36,8 @@ export const remove = (id: string) =>
     method: 'DELETE',
   });
 
+export const fetchOne = (id: string) => request(`/ssl/${id}`);
+
 export const create = (data: SSLModule.SSL) =>
   request('/ssl', {
     method: 'POST',
