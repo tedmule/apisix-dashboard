@@ -66,6 +66,9 @@ export const PLUGIN_FILTER_LIST: Record<string, { list: PluginComponent.ReferPag
 };
 
 export enum PluginType {
+  ai = 'ai',
+  general = 'general',
+  transformation = 'transformation',
   authentication = 'authentication',
   security = 'security',
   traffic = 'traffic',
@@ -100,7 +103,7 @@ export const PLUGIN_LIST = {
     type: PluginType.authentication,
   },
   'batch-requests': {
-    type: PluginType.other,
+    type: PluginType.general,
     hidden: true,
   },
   'clickhouse-logger': {
@@ -138,16 +141,16 @@ export const PLUGIN_LIST = {
     hidden: true,
   },
   'ext-plugin-post-req': {
-    type: PluginType.other,
+    type: PluginType.general,
   },
   'ext-plugin-post-resp': {
-    type: PluginType.other,
+    type: PluginType.general,
   },
   'ext-plugin-pre-req': {
-    type: PluginType.other,
+    type: PluginType.general,
   },
   'fault-injection': {
-    type: PluginType.security,
+    type: PluginType.transformation,
   },
   'file-logger': {
     type: PluginType.observability,
@@ -159,13 +162,13 @@ export const PLUGIN_LIST = {
     type: PluginType.observability,
   },
   'grpc-transcode': {
-    type: PluginType.other,
+    type: PluginType.transformation,
   },
   'grpc-web': {
-    type: PluginType.other,
+    type: PluginType.transformation,
   },
   gzip: {
-    type: PluginType.other,
+    type: PluginType.general,
   },
   'hmac-auth': {
     type: PluginType.authentication,
@@ -208,7 +211,7 @@ export const PLUGIN_LIST = {
     hidden: true,
   },
   mocking: {
-    type: PluginType.other,
+    type: PluginType.transformation,
   },
   'node-status': {
     type: PluginType.other,
@@ -230,25 +233,25 @@ export const PLUGIN_LIST = {
     type: PluginType.observability,
   },
   'proxy-cache': {
-    type: PluginType.other,
+    type: PluginType.traffic,
   },
   'proxy-control': {
-    type: PluginType.other,
+    type: PluginType.traffic,
   },
   'proxy-mirror': {
-    type: PluginType.other,
+    type: PluginType.traffic,
   },
   'proxy-rewrite': {
-    type: PluginType.other,
+    type: PluginType.transformation,
   },
   'public-api': {
     type: PluginType.security,
   },
   'real-ip': {
-    type: PluginType.other,
+    type: PluginType.general,
   },
   redirect: {
-    type: PluginType.other,
+    type: PluginType.general,
     hidden: true,
   },
   'referer-restriction': {
@@ -261,7 +264,7 @@ export const PLUGIN_LIST = {
     type: PluginType.security,
   },
   'response-rewrite': {
-    type: PluginType.other,
+    type: PluginType.transformation,
   },
   'rocketmq-logger': {
     type: PluginType.observability,
@@ -330,5 +333,8 @@ export const PLUGIN_LIST = {
   },
   'cas-auth': {
     type: PluginType.authentication,
+  },
+  'error-page':{
+    type: PluginType.transformation,
   },
 };

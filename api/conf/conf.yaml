@@ -41,7 +41,7 @@ conf:
                           # yamllint disable rule:comments-indentation
                           # etcd basic auth info
     #username: "root"    # ignore etcd username if not enable etcd auth
-    #password: "P@ssw0rd"  # ignore etcd password if not enable etcd auth
+    #password: "RtEeRwccmLMPqPBl"  # ignore etcd password if not enable etcd auth
     mtls:
       key_file: ""          # Path of your self-signed client side key
       cert_file: ""         # Path of your self-signed client side cert
@@ -174,3 +174,4 @@ plugins:
   - tencent-cloud-cls
   - ai
   - cas-auth
+  - error-page
