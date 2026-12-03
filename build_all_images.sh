@@ -28,7 +28,7 @@ docker push ${TARGET_IMAGE_NAME}
 
 export DASHBOARD_TITLE=二枢APISIX-公网(私有云) && export FOOTER_INFO="VIP:10.254.4.127, 10.254.4.128/129" && make quick
 SOURCE_IMAGE_NAME="apisix-dashboard:${TAG}"
-TARGET_IMAGE_NAME="harbor.hexinpass.com/apache/apisix-dashboard:${TAG}-2s-internet"
+TARGET_IMAGE_NAME="harbor.hexinpass.com/apache/apisix-dashboard:${TAG}-2s-cloud"
 docker tag ${SOURCE_IMAGE_NAME}  ${TARGET_IMAGE_NAME}
 docker push ${TARGET_IMAGE_NAME}
 
