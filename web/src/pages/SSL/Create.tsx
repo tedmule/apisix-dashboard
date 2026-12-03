@@ -66,8 +66,23 @@ const Page: React.FC = (props) => {
 
     fetchOne(id).then(({ data }) => {
       const snis = Array.isArray(data.snis) ? data.snis : [];
+      const mtlsSnis = data.client && Array.isArray(data.snis) ? data.snis : snis;
+      const ca = data.client?.ca || data.ca || '';
+      const keys = Array.isArray(data.keys) ? data.keys : [];
+      const privateKey =
+        (typeof data.key === 'string' && data.key) ||
+        (typeof data.private_key === 'string' && data.private_key) ||
+        (typeof data.privateKey === 'string' && data.privateKey) ||
+        keys[0] ||
+        '';
+
       form.setFieldsValue({
         ...data,
+        key: privateKey,
+        ca,
+        enablemTLS: Boolean(data.client && ca),
+        mtls: mtlsSnis.join(', '),
+        ssl_protocols: Array.isArray(data.ssl_protocols) ? data.ssl_protocols : [],
         manual_snis_values: snis.join(', '),
         snis,
       });

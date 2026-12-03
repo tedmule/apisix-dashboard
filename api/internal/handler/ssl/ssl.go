@@ -122,8 +122,13 @@ func (h *Handler) Get(c droplet.Context) (interface{}, error) {
 	if err != nil {
 		return handler.SpecCodeResponse(err), err
 	}
-	ssl.Key = ""
-	ssl.Keys = nil
+
+	// Keep the private key in the detail response so the edit page can
+	// pre-populate every certificate field and submit an unchanged key.
+
+	if ssl.Key == "" && len(ssl.Keys) > 0 {
+		ssl.Key = ssl.Keys[0]
+	}
 
 	return ssl, nil
 }
@@ -205,8 +210,6 @@ func (h *Handler) List(c droplet.Context) (interface{}, error) {
 			ssl.ValidityStart = x509_validity.NotBefore
 			ssl.ValidityEnd = x509_validity.NotAfter
 		}
-		ssl.Key = ""
-		ssl.Keys = nil
 		list = append(list, ssl)
 	}
 	if list == nil {
@@ -257,8 +260,6 @@ func (h *Handler) Create(c droplet.Context) (interface{}, error) {
 	}
 
 	ssl = ret.(*entity.SSL)
-	ssl.Key = ""
-	ssl.Keys = nil
 
 	return ssl, nil
 }
@@ -328,8 +329,6 @@ func (h *Handler) Update(c droplet.Context) (interface{}, error) {
 	}
 
 	ssl = ret.(*entity.SSL)
-	ssl.Key = ""
-	ssl.Keys = nil
 
 	return ssl, nil
 }
@@ -368,8 +367,6 @@ func (h *Handler) Patch(c droplet.Context) (interface{}, error) {
 	}
 
 	_ssl := ret.(*entity.SSL)
-	_ssl.Key = ""
-	_ssl.Keys = nil
 
 	return _ssl, nil
 }

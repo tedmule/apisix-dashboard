@@ -75,7 +75,7 @@ func TestSSL_Get(t *testing.T) {
 				BaseInfo: entity.BaseInfo{
 					ID: "ssl1",
 				},
-				Key:  "",
+				Key:  _key,
 				Cert: _cert,
 				Labels: map[string]string{
 					"build":   "16",
@@ -309,7 +309,7 @@ func TestSSL_Create(t *testing.T) {
 				BaseInfo: entity.BaseInfo{
 					ID: "ssl1",
 				},
-				Key:  "",
+				Key:  _key,
 				Cert: _cert,
 				Labels: map[string]string{
 					"build":   "16",
@@ -432,7 +432,7 @@ func TestSSL_Update(t *testing.T) {
 				BaseInfo: entity.BaseInfo{
 					ID: "ssl1",
 				},
-				Key:  "",
+				Key:  _key,
 				Cert: _cert,
 				Labels: map[string]string{
 					"build":   "16",

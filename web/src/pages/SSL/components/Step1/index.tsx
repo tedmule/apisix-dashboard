@@ -14,18 +14,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Form, Select } from 'antd';
 import type { FormInstance } from 'antd/es/form';
 import type { UploadFile } from 'antd/lib/upload/interface';
 import React, { useState } from 'react';
-import { useIntl } from 'umi';
 
 import CertificateForm from '@/pages/SSL/components/CertificateForm';
 import type { UploadType } from '@/pages/SSL/components/CertificateUploader';
-import CertificateUploader from '@/pages/SSL/components/CertificateUploader';
-import { SSLModule } from '../../typing'
 
-type CreateType = 'Upload' | 'Input';
+type UploadSuccessData = {
+  cert?: string;
+  key?: string;
+  ca?: string;
+  publicKeyList?: UploadFile[];
+  privateKeyList?: UploadFile[];
+  caList?: UploadFile[];
+};
 
 type Props = {
   form: FormInstance;
@@ -35,9 +38,6 @@ const Step: React.FC<Props> = ({ form }) => {
   const [publicKeyList, setPublicKeyList] = useState<UploadFile[]>([]);
   const [privateKeyList, setPrivateKeyList] = useState<UploadFile[]>([]);
   const [caCertList, setCaCertList] = useState<UploadFile[]>([]);
-  const [createType, setCreateType] = useState<CreateType>('Upload');
-
-  const { formatMessage } = useIntl();
 
   const onRemove = (type: UploadType) => {
     if (type === 'PUBLIC_KEY') {
@@ -61,57 +61,29 @@ const Step: React.FC<Props> = ({ form }) => {
     key,
     ca,
     ...rest
-  }: Partial<SSLModule.UploadPrivateSuccessData & SSLModule.UploadPublicSuccessData & SSLModule.UploadCaSuccessData>) => {
+  }: UploadSuccessData) => {
     if (cert) {
-      setPublicKeyList(rest.publicKeyList!);
+      setPublicKeyList(rest.publicKeyList || []);
       form.setFieldsValue({ cert });
     } else if (key) {
       form.setFieldsValue({ key });
-      setPrivateKeyList(rest.privateKeyList!);
-    } else {
-      setCaCertList(rest.caList!)
-      form.setFieldsValue({ ca })
-      // Pass enablemTLS and mtls to form
-      form.setFieldsValue({ enablemTLS: rest.enablemTLS || false });
-      form.setFieldsValue({ mtls: rest.mtls || '' });
+      setPrivateKeyList(rest.privateKeyList || []);
+    } else if (ca) {
+      setCaCertList(rest.caList || []);
+      form.setFieldsValue({ ca });
     }
   };
+
   return (
-    <>
-      <Form.Item label={formatMessage({ id: 'page.ssl.form.itemLabel.way' })} required>
-        <Select
-          placeholder={formatMessage({ id: 'page.ssl.select.placeholder.selectCreateWays' })}
-          defaultValue="Upload"
-          onChange={(value: CreateType) => {
-            form.setFieldsValue({
-              key: '',
-              cert: '',
-              ca: '',
-              sni: '',
-              expireTime: undefined,
-            });
-            setCreateType(value);
-          }}
-          style={{ width: 100 }}
-        >
-          <Select.Option value="Input">
-            {formatMessage({ id: 'page.ssl.selectOption.input' })}
-          </Select.Option>
-          <Select.Option value="Upload">{formatMessage({ id: 'page.ssl.upload' })}</Select.Option>
-        </Select>
-      </Form.Item>
-      <div style={createType === 'Input' ? {} : { display: 'none' }}>
-        <CertificateForm mode="EDIT" form={form} />
-      </div>
-      {Boolean(createType === 'Upload') && (
-        <CertificateUploader
-          form={form}
-          onSuccess={handleSuccess}
-          onRemove={onRemove}
-          data={{ publicKeyList, privateKeyList, caCertList }}
-        />
-      )}
-    </>
+    <CertificateForm
+      mode="EDIT"
+      form={form}
+      publicKeyList={publicKeyList}
+      privateKeyList={privateKeyList}
+      caCertList={caCertList}
+      onUploadSuccess={handleSuccess}
+      onUploadRemove={onRemove}
+    />
   );
 };
 export default Step;

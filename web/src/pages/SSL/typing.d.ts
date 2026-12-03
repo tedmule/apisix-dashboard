@@ -67,5 +67,8 @@ declare namespace SSLModule {
     validity_start?: number;
     validity_end?: number;
     client?: object;
+    private_key?: string;
+    privateKey?: string;
+    keys?: string[];
   };
 }
