@@ -136,7 +136,7 @@ const Page: React.FC = (props) => {
         ...sslData,
         client: {
           ca: data.ca,
-          depth: 2,
+          depth: 3,
         },
         ...(mtlsSni.length > 0 ? { snis: mtlsSni } : {}),
       };
