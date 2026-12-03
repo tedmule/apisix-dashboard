@@ -256,7 +256,7 @@ const CertificateForm: React.FC<CertificateFormProps> = ({
         </>
       )}
 
-      <Form.Item label="启用mTLS" name="enablemTLS" valuePropName="checked">
+      <Form.Item label="启用双向认证" name="enablemTLS" valuePropName="checked">
         <Switch />
       </Form.Item>
       <Form.Item
@@ -277,11 +277,11 @@ const CertificateForm: React.FC<CertificateFormProps> = ({
                 rules={[
                   {
                     required: true,
-                    message: '请输入需要启用mTLS的域名',
+                    message: '请输入需要启用双向认证的域名',
                   },
                 ]}
               >
-                <Input name="mtls" placeholder="输入需要启用mTLS的域名" />
+                <Input name="mtls" placeholder="输入需要启用双向认证的域名" />
               </Form.Item>
 
               <Form.Item

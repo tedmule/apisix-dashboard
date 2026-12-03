@@ -152,7 +152,7 @@ const CertificateUploader: React.FC<UploaderProps> = ({ onSuccess, onRemove, dat
         />
       </Form.Item>
       {/* <Form.Item
-        label="启用mTLS"
+        label="启用双向认证"
         name="enablemTLS"
       >
         <Switch
@@ -169,12 +169,12 @@ const CertificateUploader: React.FC<UploaderProps> = ({ onSuccess, onRemove, dat
             rules={[
               {
                 required: true,
-                message: "请输入需要启用mTLS的域名",
+                message: "请输入需要启用双向认证的域名",
               },
             ]}
           >
             <Input
-              placeholder="输入需要启用mTLS的域名"
+              placeholder="输入需要启用双向认证的域名"
               onChange={(e) => {
                 setMtls(e.target.value)
               }}
